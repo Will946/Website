@@ -16,7 +16,7 @@ setInterval(() => {
 }, 180);
 
 // The ticket is React, so it follows the first paint in a small download of its own.
-import('./ticket/LoaderTicket')
+import('./ticket/LoaderDrum')
   .then((m) => m.mountTicket(document.querySelector<HTMLElement>('.ticket-mount')!, loading.ticket))
   .catch(() => loading.fail());
 

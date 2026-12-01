@@ -108,6 +108,46 @@ html[data-theme="dark"] .loader.open .outline path { stroke: rgba(255, 253, 246,
 .ticket-mount::before { content: ''; position: absolute; inset: -22%; border-radius: 50%; pointer-events: none; opacity: .35; transition: opacity .8s;
   background: radial-gradient(closest-side, rgba(255, 196, 110, .3), transparent); }
 .loader.ready .ticket-mount::before { opacity: 1; }
+/* The drum and the scroll (src/ticket/LoaderDrum.tsx), in place of the ticket. */
+.ticket-mount.drum-mount { width: min(460px, calc(100vw - 32px)); aspect-ratio: auto; }
+.dojo-open { display: flex; align-items: center; justify-content: center; gap: clamp(18px, 5vw, 42px); }
+.scroll { width: clamp(104px, 29vw, 150px); display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .55)); }
+.scroll-rod { display: block; width: 114%; height: 9px; border-radius: 5px; background: linear-gradient(#5A3A22, #2A1810); }
+.scroll-paper { position: relative; width: 100%; aspect-ratio: 3 / 4.2; background: #F6EFDC; box-shadow: inset 0 0 0 6px #5B6E5A, inset 0 0 0 8px #C9A55A; }
+.scroll-kanji { display: block; width: 78%; margin: 16% auto 0; overflow: visible; }
+.scroll-kanji path { fill: none; stroke: #141212; stroke-width: 7.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; transition: stroke-dashoffset .25s linear; }
+.scroll-seal { position: absolute; right: 12%; bottom: 8%; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 3px; background: #B8231B; color: #F6EFDC;
+  font: 800 15px/1 'Shippori Mincho B1', 'Hiragino Mincho ProN', serif; opacity: 0; transform: scale(2.2) rotate(-14deg); }
+.scroll.done .scroll-seal { opacity: .95; transform: rotate(-4deg); transition: opacity .2s .2s, transform .32s cubic-bezier(.3, 1.5, .5, 1) .2s; }
+.drum-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.drum { display: block; width: clamp(136px, 36vw, 190px); aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: default; opacity: .5; filter: saturate(.55) brightness(.85);
+  transition: opacity .6s, filter .6s; -webkit-tap-highlight-color: transparent; }
+.drum svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.drum.ready { opacity: 1; filter: drop-shadow(0 0 26px rgba(255, 196, 90, .28)); cursor: pointer; animation: drum-bob 1.8s ease-in-out infinite; }
+.drum.ready:hover .drum-head { fill: #F4E7C8; }
+.drum[data-tapped] { animation: drum-tap .35s ease-out; }
+.drum.struck { animation: drum-hit .45s cubic-bezier(.2, 1.6, .4, 1); }
+.drum.struck .drum-ring { animation: drum-ring .65s ease-out forwards; }
+.drum:focus { outline: none; }
+.drum:focus-visible { outline: 3px solid var(--light); outline-offset: 8px; border-radius: 50%; }
+.drum-shell { fill: #7A3A1E; stroke: #2A1008; stroke-width: 4; }
+.drum-tack { fill: #D4A548; }
+.drum-head { fill: #EADBB8; stroke: #2A1008; stroke-width: 3; transition: fill .2s; }
+.tomoe { fill: #141414; }
+.tomoe.red { fill: #B8231B; }
+.drum-shadow { fill: rgba(255, 227, 174, .07); }
+.drum-ring { fill: none; stroke: var(--light); stroke-width: 3; opacity: 0; transform-box: view-box; transform-origin: 100px 96px; }
+.drum-cue { margin: 0; color: var(--light); font: 900 13px/1 Nunito, sans-serif; letter-spacing: 1.6px; text-transform: uppercase; opacity: 0; transition: opacity .4s; }
+.drum-cue.in { opacity: .9; animation: drum-cue 1.8s ease-in-out infinite; }
+@keyframes drum-bob { 50% { transform: translateY(-5px); } }
+@keyframes drum-tap { 30% { transform: rotate(-4deg); } 65% { transform: rotate(3deg); } }
+@keyframes drum-hit { 30% { transform: scale(.9); } }
+@keyframes drum-ring { from { opacity: .95; transform: scale(.4); } to { opacity: 0; transform: scale(2); } }
+@keyframes drum-cue { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  .drum.ready, .drum[data-tapped], .drum.struck, .drum.struck .drum-ring, .drum-cue.in { animation: none; }
+  .scroll-kanji path { transition: none; }
+}
 .ticket-art { position: absolute; left: 8px; top: 8px; width: 264px; }
 .ticket-art img { pointer-events: none; }
 .ticket-side { position: absolute; left: 300px; top: 140px; width: 280px; margin: 0; display: flex; align-items: center; justify-content: center; gap: 14px; transform: translate(-50%, -50%) rotate(-90deg); white-space: nowrap; color: var(--ink); }
