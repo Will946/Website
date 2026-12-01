@@ -294,7 +294,7 @@ export const loading = {
     retry.onclick = () => location.reload();
   },
 
-  /** The loading centrepiece's side of things (src/ticket/LoaderDrum.tsx: the drum and the scroll). */
+  /** The loading centrepiece's side of things (src/ticket/LoaderSeal.tsx: the scroll and the hanko). */
   ticket: {
     get: () => state,
     watch(fn: () => void) { watchers.add(fn); return () => { watchers.delete(fn); }; },
