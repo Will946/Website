@@ -1,7 +1,7 @@
-// The loading screen's centrepiece: a hanging scroll where 道 (dō, "the way") paints itself stroke by
-// stroke in step with the real progress, and a wooden hanko beside it carrying William's WW seal. When
-// everything is ready the hanko lights up; press it onto the paper (click or tap it, drag it onto the
-// scroll, or press Enter or Space) and the red WW seal is stamped under 道, which opens the room.
+// The loading screen's centrepiece: a hanging scroll, centred, where 道 (dō, "the way") paints itself
+// stroke by stroke in step with the real progress. When everything is ready a faint circle pulses where
+// the seal belongs; press (click or tap the scroll, or Enter or Space) and a hanko appears out of nowhere,
+// slams down, and leaves William's red WW seal under 道, which opens the room.
 // src/loader.ts owns the progress and everything that happens after the stamp.
 //
 // The strokes of 道 are from KanjiVG (http://kanjivg.tagaini.net), copyright Ulrich Apel, used under the
@@ -32,8 +32,8 @@ const STROKES = [
 ];
 
 const SEAL = `${import.meta.env.BASE_URL}seal-ww.png`;
-const STAMP_MS = 950;      // the hanko's trip: over the paper, down, up and away
-const PRESS_AT = 0.58;     // the share of that trip at which it meets the paper
+const STAMP_MS = 900;      // the hanko's whole moment: appear, slam down, lift away
+const PRESS_AT = 0.5;      // the share of that at which it meets the paper
 
 /** The seal meeting the paper: a soft thud and a slap. */
 function thunk() {
@@ -57,20 +57,12 @@ function Seal({ link }: { link: Link }) {
   const [stamping, setStamping] = useState(false);
   const [sealed, setSealed] = useState(false);
   const [nudge, setNudge] = useState(0);
-  const [drag, setDrag] = useState<null | { x: number; y: number }>(null);
   const [percent] = useState(() => document.querySelector('.loader-percent') as HTMLElement);
-  const hanko = useRef<HTMLButtonElement>(null);
-  const mark = useRef<HTMLDivElement>(null);
-  const start = useRef<null | { x: number; y: number; moved: number }>(null);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Press the seal onto the paper: the hanko flies over its mark, presses, lifts away; then the room opens.
   const stamp = () => {
-    if (stamping || !ready) return;
-    const h = hanko.current!.getBoundingClientRect(), m = mark.current!.getBoundingClientRect();
-    hanko.current!.style.setProperty('--dx', `${m.left + m.width / 2 - (h.left + h.width / 2)}px`);
-    hanko.current!.style.setProperty('--dy', `${m.top + m.height / 2 - h.bottom + 4}px`);
-    setDrag(null);
+    if (stamping) return;
+    if (!ready) { setNudge((n) => n + 1); return; }   // still loading: the scroll only sways
     setStamping(true);
     setTimeout(() => { setSealed(true); thunk(); }, reduced ? 0 : STAMP_MS * PRESS_AT);
     setTimeout(() => link.torn(), reduced ? 0 : STAMP_MS + 350);
@@ -91,66 +83,39 @@ function Seal({ link }: { link: Link }) {
     return () => removeEventListener('keydown', onKey);
   }, [ready, link]);
 
-  // Drag the hanko onto the paper, or just click it: either way it stamps.
-  const down = (e: React.PointerEvent) => {
-    link.touched();
-    if (stamping) return;
-    if (!ready) { setNudge((n) => n + 1); return; }
-    start.current = { x: e.clientX, y: e.clientY, moved: 0 };
-    (e.currentTarget as Element).setPointerCapture(e.pointerId);
-  };
-  const move = (e: React.PointerEvent) => {
-    const s = start.current;
-    if (!s || stamping) return;
-    s.moved = Math.max(s.moved, Math.hypot(e.clientX - s.x, e.clientY - s.y));
-    if (s.moved > 6) setDrag({ x: e.clientX - s.x, y: e.clientY - s.y });
-  };
-  const up = () => {
-    const s = start.current;
-    start.current = null;
-    if (!s || stamping) return;
-    stamp();
-  };
-
   const painted = (i: number) => Math.min(1, Math.max(0, progress * STROKES.length - i));
 
   return (
-    <div className={`seal-open${ready ? ' ready' : ''}${stamping ? ' stamping' : ''}`} onPointerUpCapture={link.touched}>
+    <div className={`seal-open${ready ? ' ready' : ''}${stamping ? ' stamping' : ''}`}>
       {createPortal(<CountUp to={Math.round(progress * 100)} trigger="load" duration={0.35} suffix="%" />, percent)}
 
-      <div className="scroll" aria-hidden="true">
+      <button
+        type="button"
+        key={nudge}
+        className="scroll"
+        data-nudged={nudge > 0 || undefined}
+        aria-label={ready ? 'Press the seal to enter' : 'Loading'}
+        aria-disabled={!ready}
+        onPointerDown={link.touched}
+        onClick={() => { link.touched(); stamp(); }}
+      >
         <i className="scroll-rod" />
-        <div className="scroll-paper">
-          <svg viewBox="0 0 109 109" className="scroll-kanji">
+        <span className="scroll-paper">
+          <svg viewBox="0 0 109 109" className="scroll-kanji" aria-hidden="true">
             {STROKES.map((d, i) => <path key={i} d={d} pathLength={1} style={{ strokeDashoffset: 1 - painted(i) }} />)}
           </svg>
-          <div ref={mark} className={`scroll-mark${sealed ? ' on' : ''}`} style={{ backgroundImage: `url(${SEAL})` }} />
-        </div>
+          <span className="scroll-spot" aria-hidden="true" />
+          <span className={`scroll-mark${sealed ? ' on' : ''}`} style={{ backgroundImage: `url(${SEAL})` }} aria-hidden="true" />
+          {/* the hanko: nowhere to be seen until the press, then down onto the spot and away */}
+          <span className="hanko" aria-hidden="true">
+            <i className="hanko-knob" />
+            <i className="hanko-body" />
+            <i className="hanko-face" style={{ backgroundImage: `url(${SEAL})` }} />
+          </span>
+        </span>
         <i className="scroll-rod" />
-      </div>
-
-      <div className="hanko-wrap">
-        <button
-          ref={hanko}
-          type="button"
-          key={nudge}
-          className={`hanko${drag ? ' held' : ''}`}
-          data-nudged={nudge > 0 || undefined}
-          style={drag ? { transform: `translate(${drag.x}px, ${drag.y}px) rotate(-4deg)` } : undefined}
-          aria-label={ready ? 'Press the seal to enter' : 'Loading'}
-          aria-disabled={!ready}
-          onPointerDown={down}
-          onPointerMove={move}
-          onPointerUp={up}
-          onPointerCancel={up}
-          onClick={(e) => { if (e.detail === 0) stamp(); }}
-        >
-          <i className="hanko-knob" />
-          <i className="hanko-body" />
-          <i className="hanko-face" style={{ backgroundImage: `url(${SEAL})` }} />
-        </button>
-        <p className="hanko-cue" aria-hidden="true">Press the seal</p>
-      </div>
+      </button>
+      <p className="hanko-cue" aria-hidden="true">Press to seal</p>
     </div>
   );
 }

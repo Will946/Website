@@ -108,45 +108,48 @@ html[data-theme="dark"] .loader.open .outline path { stroke: rgba(255, 253, 246,
 .ticket-mount::before { content: ''; position: absolute; inset: -22%; border-radius: 50%; pointer-events: none; opacity: .35; transition: opacity .8s;
   background: radial-gradient(closest-side, rgba(255, 196, 110, .3), transparent); }
 .loader.ready .ticket-mount::before { opacity: 1; }
-/* The scroll and the hanko (src/ticket/LoaderSeal.tsx), in place of the ticket. */
-.ticket-mount.seal-mount { width: min(440px, calc(100vw - 32px)); aspect-ratio: auto; }
-.seal-open { display: flex; align-items: center; justify-content: center; gap: clamp(26px, 8vw, 64px); }
-.scroll { width: clamp(118px, 34vw, 160px); display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .55)); }
+/* The scroll and its seal (src/ticket/LoaderSeal.tsx), in place of the ticket. */
+.ticket-mount.seal-mount { width: auto; aspect-ratio: auto; }
+.seal-open { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.scroll { width: clamp(140px, 40vw, 180px); display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; cursor: default;
+  -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .55)); }
+.seal-open.ready .scroll { cursor: pointer; }
+.scroll:focus { outline: none; }
+.scroll:focus-visible { outline: 2px solid var(--light); outline-offset: 10px; border-radius: 6px; }
+.scroll[data-nudged] { animation: scroll-sway .4s ease-out; transform-origin: 50% 0; }
 .scroll-rod { display: block; width: 114%; height: 9px; border-radius: 5px; background: linear-gradient(#5A3A22, #2A1810); }
-.scroll-paper { position: relative; width: 100%; aspect-ratio: 3 / 4.2; background: #F6EFDC; box-shadow: inset 0 0 0 6px #5B6E5A, inset 0 0 0 8px #C9A55A; }
+.scroll-paper { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4.2; background: #F6EFDC; box-shadow: inset 0 0 0 6px #5B6E5A, inset 0 0 0 8px #C9A55A; }
 .scroll-kanji { display: block; width: 78%; margin: 14% auto 0; overflow: visible; }
 .scroll-kanji path { fill: none; stroke: #141212; stroke-width: 7.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; transition: stroke-dashoffset .25s linear; }
-/* where the seal lands: empty until it is stamped, then the red WW, slightly askew, as a real stamp is */
-.scroll-mark { position: absolute; left: 50%; bottom: 7%; width: 40%; aspect-ratio: 1; background: center / contain no-repeat; opacity: 0; transform: translateX(-50%) rotate(-5deg) scale(1.15); }
+/* where the seal belongs: a faint ring once ready, then the red WW, slightly askew, as a real stamp is */
+.scroll-spot, .scroll-mark { position: absolute; left: 50%; bottom: 7%; width: 40%; aspect-ratio: 1; border-radius: 50%; transform: translateX(-50%); }
+.scroll-spot { border: 2px dashed rgba(184, 35, 27, .45); opacity: 0; transition: opacity .4s; }
+.seal-open.ready .scroll-spot { opacity: 1; animation: spot-pulse 1.6s ease-in-out infinite; }
+.seal-open.stamping .scroll-spot { opacity: 0; animation: none; }
+.scroll-mark { background: center / contain no-repeat; opacity: 0; transform: translateX(-50%) rotate(-5deg) scale(1.15); }
 .scroll-mark.on { opacity: .93; transform: translateX(-50%) rotate(-5deg) scale(1); transition: opacity .08s, transform .25s cubic-bezier(.2, 1.4, .4, 1); }
-.hanko-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.hanko { position: relative; display: block; width: 58px; height: 132px; transform-origin: 50% 100%; padding: 0; border: 0; background: none; cursor: default; touch-action: none; -webkit-tap-highlight-color: transparent;
-  opacity: .5; filter: saturate(.5) brightness(.8); transition: opacity .6s, filter .6s; }
-.seal-open.ready .hanko { opacity: 1; filter: drop-shadow(0 0 20px rgba(255, 190, 120, .3)); cursor: grab; animation: hanko-bob 1.8s ease-in-out infinite; }
-.seal-open.ready .hanko.held { cursor: grabbing; animation: none; transition: none; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .6)); }
-.hanko:focus { outline: none; }
-.hanko:focus-visible { outline: 2px solid var(--light); outline-offset: 8px; border-radius: 12px; }
-.hanko[data-nudged] { animation: hanko-nudge .35s ease-out; }
+/* the hanko, its face standing on the middle of the spot (the spot's centre is 7% + 40%/1.4/2 up) */
+.hanko { position: absolute; left: 50%; bottom: 21.3%; width: 52px; height: 118px; margin-left: -26px; pointer-events: none; opacity: 0; transform-origin: 50% 100%; }
 .hanko i { position: absolute; left: 50%; transform: translateX(-50%); display: block; }
-.hanko-knob { top: 0; width: 34px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #F0D9A8, #B98B4E 60%, #6E4A22); }
-.hanko-body { top: 14px; width: 44px; height: 102px; border-radius: 10px 10px 6px 6px; background: linear-gradient(90deg, #6E4A22, #D9B77C 35%, #E8CE9A 50%, #B98B4E 75%, #5A3A1A); box-shadow: inset 0 -10px 0 #B8231B; }
-.hanko-face { bottom: 0; width: 50px; height: 18px; border-radius: 50%; background: #9A1C16 center / 42px 42px no-repeat; box-shadow: inset 0 3px 4px rgba(0, 0, 0, .35); }
+.hanko-knob { top: 0; width: 30px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #F0D9A8, #B98B4E 60%, #6E4A22); }
+.hanko-body { top: 12px; width: 40px; height: 92px; border-radius: 10px 10px 6px 6px; background: linear-gradient(90deg, #6E4A22, #D9B77C 35%, #E8CE9A 50%, #B98B4E 75%, #5A3A1A); box-shadow: inset 0 -9px 0 #B8231B; }
+.hanko-face { bottom: 0; width: 46px; height: 16px; border-radius: 50%; background: #9A1C16 center / 38px 38px no-repeat; box-shadow: inset 0 3px 4px rgba(0, 0, 0, .35); }
+.seal-open.stamping .hanko { animation: hanko-stamp .9s cubic-bezier(.45, 0, .3, 1) forwards; }
 .hanko-cue { margin: 0; color: var(--light); font: 900 13px/1 Nunito, sans-serif; letter-spacing: 1.6px; text-transform: uppercase; opacity: 0; transition: opacity .4s; white-space: nowrap; }
 .seal-open.ready .hanko-cue { opacity: .9; animation: hanko-cue 1.8s ease-in-out infinite; }
 .seal-open.stamping .hanko-cue { opacity: 0; animation: none; }
-.seal-open.stamping .hanko { animation: hanko-stamp .95s cubic-bezier(.45, 0, .3, 1) forwards; transition: none; }
-@keyframes hanko-bob { 50% { transform: translateY(-6px); } }
-@keyframes hanko-nudge { 30% { transform: rotate(-6deg); } 65% { transform: rotate(4deg); } }
+@keyframes spot-pulse { 50% { border-color: rgba(184, 35, 27, .2); transform: translateX(-50%) scale(.96); } }
+@keyframes scroll-sway { 30% { transform: rotate(-2deg); } 65% { transform: rotate(1.5deg); } }
 @keyframes hanko-cue { 50% { opacity: .45; } }
 @keyframes hanko-stamp {
-  0% { transform: translate(0, 0); }
-  45% { transform: translate(var(--dx), calc(var(--dy) - 46px)) rotate(-4deg); }
-  58% { transform: translate(var(--dx), var(--dy)) rotate(-4deg) scale(.95, .9); }
-  70% { transform: translate(var(--dx), var(--dy)) rotate(-4deg); opacity: 1; }
-  100% { transform: translate(var(--dx), calc(var(--dy) - 90px)) rotate(-4deg); opacity: 0; }
+  0% { opacity: 0; transform: translateY(-70px) rotate(-4deg) scale(1.15); }
+  25% { opacity: 1; transform: translateY(-46px) rotate(-4deg); }
+  50% { opacity: 1; transform: translateY(0) rotate(-4deg) scale(1.04, .9); }
+  64% { opacity: 1; transform: translateY(0) rotate(-4deg); }
+  100% { opacity: 0; transform: translateY(-90px) rotate(-4deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .seal-open.ready .hanko, .hanko[data-nudged], .seal-open.ready .hanko-cue, .seal-open.stamping .hanko { animation: none; }
+  .scroll[data-nudged], .seal-open.ready .scroll-spot, .seal-open.ready .hanko-cue, .seal-open.stamping .hanko { animation: none; }
   .scroll-kanji path { transition: none; }
 }
 .ticket-art { position: absolute; left: 8px; top: 8px; width: 264px; }
