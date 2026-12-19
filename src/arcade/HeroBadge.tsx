@@ -28,7 +28,7 @@ const CARD_ASPECT = 1.6 / 2.25;
 const LINES: { role: string; at: string; href?: string }[] = [
   { role: 'Electronics Engineer', at: 'PCB Design · Power Systems · Embedded Systems' },
   { role: 'M.S./B.S. Electrical and Computer Engineering', at: '@ University of Southern California' },
-  { role: 'Currently Working @', at: 'Between CEO roles spiritually' },
+  { role: 'Currently @', at: 'Avionics Engineer at Stratolaunch' },
   { role: 'Current Project', at: 'Automated Daily Pill Dispenser' },
 ];
 const MARKS: LogoName[] = ['github', 'instagram'];
